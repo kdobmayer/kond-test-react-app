@@ -1,3 +1,5 @@
+import { useLoadingStore } from '../stores/loadingStore';
+
 type Interceptor = (config: RequestInit) => RequestInit;
 type ResponseInterceptor = (response: Response) => Response;
 
@@ -90,19 +92,30 @@ async function request<T>(
   }
 
   const url = `${mergedConfig.baseUrl}${path}`;
-  let response = await fetchWithRetry(url, options, mergedConfig);
+  useLoadingStore.getState().increment();
+  let response: Response;
+  try {
+    response = await fetchWithRetry(url, options, mergedConfig);
+  } catch (err) {
+    useLoadingStore.getState().decrement();
+    throw err;
+  }
 
   for (const interceptor of responseInterceptors) {
     response = interceptor(response);
   }
 
-  if (!response.ok) {
-    const errorBody = await response.text().catch(() => null);
-    throw new ApiError(response.status, response.statusText, errorBody);
-  }
+  try {
+    if (!response.ok) {
+      const errorBody = await response.text().catch(() => null);
+      throw new ApiError(response.status, response.statusText, errorBody);
+    }
 
-  const text = await response.text();
-  return text ? JSON.parse(text) : null;
+    const text = await response.text();
+    return text ? JSON.parse(text) : null;
+  } finally {
+    useLoadingStore.getState().decrement();
+  }
 }
 
 export const apiClient = {

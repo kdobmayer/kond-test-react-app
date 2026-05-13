@@ -4,10 +4,14 @@ import Reports from './pages/Reports';
 import Settings from './pages/Settings';
 import DataSources from './pages/DataSources';
 import Alerts from './pages/Alerts';
+import { LoadingSpinner } from './components';
+import { useLoadingStore } from './stores/loadingStore';
 
 export default function App() {
+  const { isLoading } = useLoadingStore();
   return (
     <div className="app-layout">
+      {isLoading && <LoadingSpinner />}
       <nav className="sidebar">
         <h1 className="logo">Analytics</h1>
         <ul>
