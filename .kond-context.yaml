@@ -1,0 +1,15 @@
+test: "vitest"
+build: "tsc && vite build"
+files:
+  - path: src/components/LoadingSpinner.tsx
+    why: "New component for displaying the loading animation."
+  - path: src/components/index.ts
+    why: "To export the new LoadingSpinner component."
+  - path: src/stores/loadingStore.ts
+    why: "New Zustand store to manage global loading state across all API calls."
+  - path: src/stores/loadingStore.test.ts
+    why: "Tests for the new loadingStore."
+  - path: src/api/client.ts
+    why: "To integrate the loading store via request/response interceptors to track active API calls."
+  - path: src/App.tsx
+    why: "To import and conditionally render the LoadingSpinner based on the global loading state."
