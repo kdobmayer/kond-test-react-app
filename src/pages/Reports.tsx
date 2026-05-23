@@ -4,9 +4,8 @@ import DataTable from '../components/DataTable';
 import FilterPanel from '../components/FilterPanel';
 import DateRangePicker from '../components/DateRangePicker';
 import ExportButton from '../components/ExportButton';
+import ErrorBoundary from '../components/ErrorBoundary';
 import type { ReportRow } from '../types';
-
-// NOTE: Intentionally NO error boundary on this page (rough edge)
 
 export default function Reports() {
   const { filteredRows, filters, loading, fetchReports, setFilters, setSort } = useReportsStore();
@@ -33,6 +32,7 @@ export default function Reports() {
   if (loading) return <div className="loading" role="status">Loading reports...</div>;
 
   return (
+    <ErrorBoundary>
     <div className="page reports-page">
       <header className="page-header">
         <h2>Reports</h2>
@@ -58,5 +58,6 @@ export default function Reports() {
         externalSort
       />
     </div>
+    </ErrorBoundary>
   );
 }
