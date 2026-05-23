@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAlertsStore } from '../stores/alertsStore';
+import ErrorBoundary from '../components/ErrorBoundary';
 import type { AlertRule } from '../types';
 
 // INTENTIONAL ROUGH EDGE: Duplicated fetch/retry logic (same as DataSources, not using shared client)
@@ -16,8 +17,6 @@ async function fetchWithRetryDuplicated(url: string, options: RequestInit = {}, 
   }
   throw new Error('Fetch failed');
 }
-
-// NOTE: Intentionally NO error boundary on this page (rough edge)
 
 // Alert Rule Editor component — INTENTIONALLY has ZERO tests
 function AlertRuleEditor({
@@ -121,6 +120,7 @@ export default function Alerts() {
   if (loading) return <div className="loading" role="status">Loading alerts...</div>;
 
   return (
+    <ErrorBoundary>
     <div className="page alerts-page">
       <header className="page-header">
         <h2>Alert Rules</h2>
@@ -167,5 +167,6 @@ export default function Alerts() {
         {rules.length === 0 && <p className="empty-state">No alert rules configured.</p>}
       </div>
     </div>
+    </ErrorBoundary>
   );
 }
