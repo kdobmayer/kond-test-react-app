@@ -62,4 +62,15 @@ describe('API Client', () => {
     const result = await apiClient.delete('/item/1');
     expect(result).toBeNull();
   });
+
+  it('returns text for non-JSON success responses', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response('ok', {
+        status: 200,
+        headers: { 'Content-Type': 'text/plain' },
+      })
+    );
+    const result = await apiClient.get<string>('/status');
+    expect(result).toBe('ok');
+  });
 });

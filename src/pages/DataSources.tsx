@@ -1,28 +1,7 @@
 import { useEffect, useState } from 'react';
+import { apiClient } from '@/api/client';
 import { useDataSourcesStore } from '../stores/dataSourcesStore';
 import type { DataSource } from '../types';
-
-// INTENTIONAL ROUGH EDGE: Duplicated fetch/retry logic instead of using shared API client
-async function fetchWithRetryDuplicated(url: string, retries = 3): Promise<Response> {
-  let lastError: Error | null = null;
-  for (let attempt = 0; attempt <= retries; attempt++) {
-    try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
-      if (response.ok) return response;
-      if (response.status >= 500 && attempt < retries) {
-        await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
-        continue;
-      }
-      return response;
-    } catch (err) {
-      lastError = err as Error;
-      if (attempt < retries) {
-        await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
-      }
-    }
-  }
-  throw lastError ?? new Error('Fetch failed');
-}
 
 export default function DataSources() {
   const { sources, loading, fetchSources, addSource, removeSource, testConnection } = useDataSourcesStore();
@@ -54,9 +33,8 @@ export default function DataSources() {
 
   const handleTest = async (id: string) => {
     setTesting(id);
-    // Uses duplicated fetch logic (intentional rough edge)
     try {
-      await fetchWithRetryDuplicated('/api/datasources/test');
+      await apiClient.get<unknown>('/datasources/test');
     } catch {
       // Fallback to store method
     }

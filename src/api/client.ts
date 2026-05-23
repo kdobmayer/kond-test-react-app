@@ -102,7 +102,20 @@ async function request<T>(
   }
 
   const text = await response.text();
-  return text ? JSON.parse(text) : null;
+  if (!text) {
+    return null as T;
+  }
+
+  const contentType = response.headers.get('content-type')?.toLowerCase() ?? '';
+  if (!contentType.includes('application/json')) {
+    try {
+      return JSON.parse(text) as T;
+    } catch {
+      return text as T;
+    }
+  }
+
+  return JSON.parse(text) as T;
 }
 
 export const apiClient = {

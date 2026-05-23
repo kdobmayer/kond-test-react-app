@@ -1,21 +1,7 @@
 import { useEffect, useState } from 'react';
+import { apiClient } from '@/api/client';
 import { useAlertsStore } from '../stores/alertsStore';
 import type { AlertRule } from '../types';
-
-// INTENTIONAL ROUGH EDGE: Duplicated fetch/retry logic (same as DataSources, not using shared client)
-async function fetchWithRetryDuplicated(url: string, options: RequestInit = {}, retries = 3): Promise<Response> {
-  for (let attempt = 0; attempt <= retries; attempt++) {
-    try {
-      const res = await fetch(url, { ...options, signal: AbortSignal.timeout(5000) });
-      if (res.ok || res.status < 500 || attempt === retries) return res;
-      await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
-    } catch (err) {
-      if (attempt === retries) throw err;
-      await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
-    }
-  }
-  throw new Error('Fetch failed');
-}
 
 // NOTE: Intentionally NO error boundary on this page (rough edge)
 
@@ -102,8 +88,7 @@ export default function Alerts() {
 
   useEffect(() => {
     fetchRules();
-    // Duplicated fetch call (intentional rough edge — not using shared client)
-    fetchWithRetryDuplicated('/api/alerts/status').catch(() => {});
+    apiClient.get<unknown>('/alerts/status').catch(() => {});
   }, [fetchRules]);
 
   const handleSaveNew = (data: Omit<AlertRule, 'id'>) => {
