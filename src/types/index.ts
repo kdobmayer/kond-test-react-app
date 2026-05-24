@@ -82,3 +82,11 @@ export interface SortState {
   column: string;
   direction: SortDirection;
 }
+
+export interface Notification {
+  id: string;
+  title: string;
+  message: string;
+  timestamp: string;
+  read: boolean;
+}
