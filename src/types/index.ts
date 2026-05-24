@@ -82,3 +82,15 @@ export interface SortState {
   column: string;
   direction: SortDirection;
 }
+
+export interface WidgetConfig {
+  id: string;
+  label: string;
+  section: 'metric' | 'chart';
+}
+
+export interface DashboardPreferences {
+  visibleWidgets: string[];
+  widgetOrder: string[];
+  layout: 'grid' | 'list';
+}
