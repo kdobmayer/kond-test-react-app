@@ -4,6 +4,7 @@ import Reports from './pages/Reports';
 import Settings from './pages/Settings';
 import DataSources from './pages/DataSources';
 import Alerts from './pages/Alerts';
+import NotificationCenter from './components/NotificationCenter';
 
 export default function App() {
   return (
@@ -17,6 +18,7 @@ export default function App() {
           <li><NavLink to="/alerts">Alerts</NavLink></li>
           <li><NavLink to="/settings">Settings</NavLink></li>
         </ul>
+        <NotificationCenter />
       </nav>
       <main className="content">
         <Routes>
